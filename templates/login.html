@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColdTower OS · Secure Access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #060c18;
+            --surface: rgba(10,18,35,0.9);
+            --border: rgba(99,179,237,0.12);
+            --accent: #3b82f6;
+            --accent-2: #06b6d4;
+            --text: #e2e8f0;
+            --muted: #475569;
+            --danger: #ef4444;
+        }
+
+        body {
+            background: #060c18;
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            overflow: hidden;
+        }
+
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.06) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridShift 20s linear infinite;
+        }
+
+        @keyframes gridShift {
+            from { background-position: 0 0; }
+            to { background-position: 48px 48px; }
+        }
+
+        .glow-orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.18; }
+        .orb-1 { width: 500px; height: 500px; background: #3b82f6; top: -100px; left: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #06b6d4; bottom: 0; right: -50px; animation: pulse 6s ease-in-out infinite; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.18; }
+            50% { transform: scale(1.15); opacity: 0.25; }
+        }
+
+        .left-content { position: relative; z-index: 2; }
+
+        .logo-mark { display: flex; align-items: center; gap: 12px; margin-bottom: 80px; }
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #4f8ef7, #06b6d4);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 800;
+            box-shadow: 0 4px 16px rgba(79,142,247,0.4);
+        }
+        .logo-text { font-size: 18px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+
+        .hero-headline { font-size: clamp(34px, 4vw, 52px); font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 24px; }
+        .hero-headline .accent { color: var(--accent); }
+        .hero-headline .accent-2 { color: var(--accent-2); }
+
+        .hero-sub { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.9; max-width: 360px; }
+
+        .stat-row { display: flex; gap: 32px; margin-top: 60px; }
+        .stat-item { position: relative; padding-left: 14px; }
+        .stat-item::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 100%; background: linear-gradient(180deg, var(--accent), var(--accent-2)); opacity: 0.6; border-radius: 2px; }
+        .stat-val { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+        .stat-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; margin-top: 3px; }
+
+        .cert-strip { position: relative; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; }
+        .cert-badge {
+            font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted);
+            border: 1px solid var(--border); border-radius: 20px;
+            padding: 4px 10px; text-transform: uppercase; letter-spacing: 0.1em;
+        }
+
+        .right-panel {
+            display: flex; align-items: center; justify-content: center;
+            padding: 48px;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .login-card { width: 100%; max-width: 400px; animation: cardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header { margin-bottom: 36px; }
+        .card-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 8px; opacity: 0.85; }
+        .card-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+        .card-sub { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+        .field-group { margin-bottom: 20px; }
+        .field-label { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; display: block; }
+
+        .field-select {
+            width: 100%; background: #060c18; color: var(--text);
+            border: 1px solid rgba(99,179,237,0.15); border-radius: 10px;
+            padding: 13px 16px; font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px; font-weight: 600; outline: none; cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23475569' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 16px center;
+        }
+        .field-select:focus { border-color: rgba(79,142,247,0.5); box-shadow: 0 0 0 3px rgba(79,142,247,0.1); }
+        .field-select option { background: #0d1a30; }
+
+        .identity-preview {
+            background: rgba(79,142,247,0.07); border: 1px solid rgba(79,142,247,0.2);
+            border-radius: 12px; padding: 14px 16px;
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 28px; transition: all 0.3s;
+        }
+        .identity-avatar {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #4f8ef7, #06b6d4);
+            border-radius: 9px; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 12px;
+            box-shadow: 0 3px 10px rgba(79,142,247,0.35);
+        }
+        .identity-info { flex: 1; }
+        .identity-name { font-size: 14px; font-weight: 700; }
+        .identity-role { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+
+        .role-tag { font-family: 'DM Mono', monospace; font-size: 9px; padding: 3px 9px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; }
+        .role-admin  { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+        .role-client { background: rgba(79,142,247,0.12); color: #7eb4ff; border: 1px solid rgba(79,142,247,0.2); }
+
+        .btn-enter {
+            width: 100%; background: linear-gradient(135deg, #4f8ef7, #3d7ce8);
+            color: white; border: none; border-radius: 11px; padding: 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700;
+            letter-spacing: 0.02em; cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(79,142,247,0.35);
+        }
+        .btn-enter:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(79,142,247,0.5); }
+        .btn-enter:active { transform: translateY(0); }
+
+        .security-note {
+            font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted);
+            text-align: center; margin-top: 22px;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .security-dot { width: 6px; height: 6px; background: #34d399; border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(52,211,153,0.6); }
+            50% { opacity: 0.4; box-shadow: none; }
+        }
+
+        .version-tag { position: absolute; bottom: 24px; right: 24px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+    </style>
+</head>
+<body>
+
+    <canvas id="login-bg" style="position:fixed;inset:0;z-index:0;pointer-events:none"></canvas>
+
+    <div class="left-panel" style="position:relative;z-index:1">
+        <div class="grid-bg"></div>
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+
+        <div class="left-content">
+            <div class="logo-mark">
+                <div class="logo-icon">CT</div>
+                <span class="logo-text">ColdTower OS</span>
+            </div>
+
+            <h1 class="hero-headline">
+                Intelligent<br>
+                <span class="accent">Cold-Chain</span><br>
+                <span class="accent-2">Command.</span>
+            </h1>
+
+            <p class="hero-sub">
+                Unified pharmaceutical logistics orchestration. Procurement · Temperature telemetry · Multimodal routing · Compliance — all in one secure control layer.
+            </p>
+
+            <div class="stat-row">
+                <div class="stat-item">
+                    <div class="stat-val">4</div>
+                    <div class="stat-label">Active Tenants</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val">5</div>
+                    <div class="stat-label">Live Shipments</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val">98.4%</div>
+                    <div class="stat-label">Compliance Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cert-strip">
+            <span class="cert-badge">GDP Certified</span>
+            <span class="cert-badge">ISO 13485</span>
+            <span class="cert-badge">GMP Grade A</span>
+            <span class="cert-badge">21 CFR Part 11</span>
+            <span class="cert-badge">SOC 2 Type II</span>
+        </div>
+    </div>
+
+    <div class="right-panel" style="position:relative;z-index:1">
+        <div class="login-card">
+            <div class="card-header">
+                <p class="card-eyebrow">Secure Tenant Access</p>
+                <h2 class="card-title">Enter Control Tower</h2>
+                <p class="card-sub">Select your identity to access your authorized environment.</p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="userSelect">Access Identity</label>
+                <select id="userSelect" class="field-select" onchange="updatePreview()">
+                    <option value="ops">Mysha — Internal Ops Team</option>
+                    <option value="t1">Pfizer Global</option>
+                    <option value="t2">Moderna Tx</option>
+                    <option value="t3">Johnson &amp; Johnson</option>
+                    <option value="t4">AstraZeneca</option>
+                </select>
+            </div>
+
+            <div class="identity-preview" id="identityPreview">
+                <div class="identity-avatar" id="avatarEl">M</div>
+                <div class="identity-info">
+                    <div class="identity-name" id="nameEl">Mysha — Ops Command</div>
+                    <div class="identity-role" id="roleDescEl">Global Operations Administrator</div>
+                </div>
+                <span class="role-tag role-admin" id="roleTagEl">Admin</span>
+            </div>
+
+            <button class="btn-enter" onclick="doLogin()">
+                Enter Control Tower →
+            </button>
+
+            <div class="security-note">
+                <div class="security-dot"></div>
+                End-to-end encrypted · Multitenant isolated · Audit logged
+            </div>
+        </div>
+        <div class="version-tag">ColdTower OS v3.0</div>
+    </div>
+
+    <script>
+        const identities = {
+            ops:  { name: "Mysha — Ops Command",   desc: "Global Operations Administrator",  avatar: "M",  role: "admin"  },
+            t1:   { name: "Pfizer Global",           desc: "Pharmaceutical Client — Tenant T1", avatar: "P",  role: "client" },
+            t2:   { name: "Moderna Tx",              desc: "Pharmaceutical Client — Tenant T2", avatar: "Mo", role: "client" },
+            t3:   { name: "Johnson & Johnson",       desc: "Pharmaceutical Client — Tenant T3", avatar: "J",  role: "client" },
+            t4:   { name: "AstraZeneca",             desc: "Pharmaceutical Client — Tenant T4", avatar: "A",  role: "client" },
+        };
+
+        function updatePreview() {
+            const val = document.getElementById('userSelect').value;
+            const id = identities[val];
+            document.getElementById('avatarEl').textContent = id.avatar;
+            document.getElementById('nameEl').textContent = id.name;
+            document.getElementById('roleDescEl').textContent = id.desc;
+            const tag = document.getElementById('roleTagEl');
+            tag.textContent = id.role === 'admin' ? 'Admin' : 'Client';
+            tag.className = `role-tag role-${id.role}`;
+        }
+
+        function doLogin() {
+            localStorage.setItem('coldchain_user', document.getElementById('userSelect').value);
+            window.location.href = '/';
+        }
+    </script>
+
+    <script>
+    (function() {
+        const canvas = document.getElementById('login-bg');
+        const ctx = canvas.getContext('2d');
+        let W, H, particles, mouse = { x: -9999, y: -9999 };
+        const COUNT = 45;
+        const MAX_DIST = 130;
+
+        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+        function init() {
+            resize();
+            particles = Array.from({ length: COUNT }, () => ({
+                x: Math.random() * W, y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: (Math.random() - 0.5) * 0.25,
+                r: 1.2 + Math.random() * 1.8,
+                opacity: 0.25 + Math.random() * 0.45,
+            }));
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+
+            const g1 = ctx.createRadialGradient(W*0.1, H*0.2, 0, W*0.1, H*0.2, W*0.5);
+            g1.addColorStop(0, 'rgba(79,142,247,0.07)'); g1.addColorStop(1, 'transparent');
+            ctx.fillStyle = g1; ctx.fillRect(0,0,W,H);
+
+            const g2 = ctx.createRadialGradient(W*0.9, H*0.8, 0, W*0.9, H*0.8, W*0.4);
+            g2.addColorStop(0, 'rgba(34,211,238,0.05)'); g2.addColorStop(1, 'transparent');
+            ctx.fillStyle = g2; ctx.fillRect(0,0,W,H);
+
+            particles.forEach((p, i) => {
+                const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
+                const md = Math.sqrt(mdx*mdx + mdy*mdy);
+                if (md < 90) { p.vx += (mdx/md)*0.04; p.vy += (mdy/md)*0.04; }
+
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > W) p.vx *= -1;
+                if (p.y < 0 || p.y > H) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(79,142,247,${p.opacity})`;
+                ctx.fill();
+
+                for (let j = i+1; j < particles.length; j++) {
+                    const q = particles[j];
+                    const dx = p.x-q.x, dy = p.y-q.y;
+                    const d = Math.sqrt(dx*dx+dy*dy);
+                    if (d < MAX_DIST) {
+                        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+                        ctx.strokeStyle = `rgba(79,142,247,${(1-d/MAX_DIST)*0.12})`;
+                        ctx.lineWidth = 0.5; ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        init(); draw();
+    })();
+    </script>
+</body>
+</html>
